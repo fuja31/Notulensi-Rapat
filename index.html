@@ -178,7 +178,8 @@ button.p{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weigh
  @page att{size:A4;margin:6mm}
  .att img{height:283mm;object-fit:contain;margin:0}
  .att img:not(:last-child){break-after:page}
- tr.sg,table.t3,.hd,.sec,.rt tr{break-inside:avoid}
+ tr.sg,table.t3,.hd,.sec,.rt tr:not(.brk){break-inside:avoid}
+ .rt tr.brk{break-inside:auto}
  .hd,.sec{break-after:avoid}
 }
 </style>
@@ -511,6 +512,9 @@ function flush(){clearTimeout(tmr);if(!dirty||!cur)return Promise.resolve();dirt
  return tx('readwrite',function(s){s.put(o)}).then(function(){$('st').textContent='Tersimpan otomatis ✓'}).catch(function(){dirty=true;$('st').textContent='Gagal menyimpan (penyimpanan perangkat penuh?)'})}
 function upd(){F.forEach(function(f){S[f]=$(f).value});render();dirty=true;$('st').textContent='Menyimpan…';clearTimeout(tmr);tmr=setTimeout(flush,900)}
 function idr(l,v,w){return '<div class="ir"><span class="il" style="width:'+w+'">'+l+'</span><span class="ic">:</span><div class="iv">'+v+'</div></div>'}
+function fixTables(){document.querySelectorAll('#paper .rt table').forEach(function(t){
+ var r0=t.rows[0];if(r0&&!t.tHead&&[].every.call(r0.cells,function(c){return c.tagName==='TH'}))t.createTHead().appendChild(r0);
+ [].forEach.call(t.rows,function(r){r.classList.toggle('brk',r.textContent.length>450)})})}
 function render(){
  var bh=S.bh.filter(function(b){return b.t||b.p||T(b.i)}),qa=S.qa.filter(function(q){return q.n||(q.items||[]).some(function(t){return T(t.q)||(!t.nj&&(t.ans||[]).some(function(a){return a.m||T(a.a)}))})}),ac=S.act.filter(function(a){return a.t||a.p||a.d});
  var c='';
@@ -538,7 +542,7 @@ function render(){
  var h='';if(IMG.att.length)h+='<div class="pg att">'+IMG.att.map(function(a){return '<img src="'+a.s+'">'}).join('')+'</div>';
  h+=nt;
  if(IMG.doc.length)h+='<div class="pg"><div class="lamp">Dokumentasi</div><div class="doc">'+IMG.doc.map(function(a){return '<figure><img src="'+a.s+'">'+(a.c?'<figcaption>'+esc(a.c)+'</figcaption>':'')+'</figure>'}).join('')+'</div></div>';
- $('paper').style.fontSize=(S.fs||10)+'pt';$('paper').innerHTML=h;var pn=$('pdfn');if(pn)pn.textContent=pdfName()}
+ $('paper').style.fontSize=(S.fs||10)+'pt';$('paper').innerHTML=h;fixTables();var pn=$('pdfn');if(pn)pn.textContent=pdfName()}
 function thumbs(){
  ['att','doc'].forEach(function(k){
   $(k==='att'?'thAtt':'thDoc').innerHTML=IMG[k].map(function(a,i){var n=IMG[k].length;
